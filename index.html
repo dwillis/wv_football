@@ -293,25 +293,19 @@
         }
 
         function parseCSV(csvText) {
-            const lines = csvText.trim().split('\n');
-            const headers = lines[0].split(',');
-
-            allGames = lines.slice(1).map(line => {
-                // Split by comma and trim each value
-                const values = line.split(',').map(v => v.trim());
-
-                return {
-                    year: values[0],
-                    date: values[1],
-                    home_team: values[2],
-                    home_team_score: values[3],
-                    home_team_state: values[4],
-                    visiting_team: values[5],
-                    visiting_team_score: values[6],
-                    visiting_team_state: values[7],
-                    differential: parseInt(values[8])
-                };
+            const [headers, ...rows] = csvRows(csvText);
+            allGames = rows.map(values => {
+                const game = Object.fromEntries(headers.map((h, i) => [h, values[i] ?? '']));
+                game.differential = parseInt(game.differential);
+                return game;
             });
+        }
+
+        // Split CSV text into rows, honouring quoted values
+        function csvRows(text) {
+            return text.trim().split(/\r?\n/).map(line =>
+                [...(`,${line}`).matchAll(/,(?:"((?:[^"]|"")*)"|([^,]*))/g)]
+                    .map(m => (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim()));
         }
 
         function populateYearFilter() {
