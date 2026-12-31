@@ -36,6 +36,8 @@ The scraper follows the site's `robots.txt`: it waits the requested time between
 
 `schedule.csv` lists games the site shows without a final score, for the seasons scraped.
 
+A school the site has listed under two names appears under its current one throughout. So far that is only Chapmanville, now Chapmanville Regional; add others to `RENAMED_TEAMS` in `scraper.py`. Schools that merged into a new one keep separate histories.
+
 ### Coverage
 
 The data starts in 2009.

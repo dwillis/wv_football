@@ -59,6 +59,9 @@ STATES = set(
     "MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY "
     "ON CN QC BC AB".split()
 )
+# Schools the site has listed under more than one name: {old name: current name}.
+# Only for the same school renamed, not for schools that merged into a new one.
+RENAMED_TEAMS = {"Chapmanville": "Chapmanville Regional"}
 STATE_TYPOS = {"A": "PA"}  # the site lists "Central Valley (A)"
 
 
@@ -104,6 +107,8 @@ def parse_score(text):
 
 def add_derived(game):
     """Fill in every column that can be calculated from the others."""
+    for side in ("home_team", "visiting_team"):
+        game[side] = RENAMED_TEAMS.get(game[side], game[side])
     home, away = int(game["home_team_score"]), int(game["visiting_team_score"])
     teams = game["home_team"], game["visiting_team"]
     winner, loser = ("", "") if home == away else teams if home > away else teams[::-1]
@@ -133,6 +138,7 @@ def parse_row(cells, headers, year):
     known = ("**" in first) != ("**" in second)
     sides = [(clean(first.replace("**", "")), cells[2]),
              (clean(second.replace("**", "")), cells[4])]
+    sides = [(RENAMED_TEAMS.get(name, name), score) for name, score in sides]
     (home, home_score), (away, away_score) = sides if home_first else sides[::-1]
 
     notes, overtimes = [], 0
