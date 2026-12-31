@@ -61,6 +61,13 @@ class MergeTests(unittest.TestCase):
             games, added, changed = scraper.merge_games([self.game()], [new])
             self.assertEqual((games, added, changed), ([new], 0, 1))
 
+    def test_renamed_school_uses_its_current_name(self):
+        game = self.game(home="Chapmanville")
+        self.assertEqual((game["home_team"], game["winner"]), ("Chapmanville Regional",) * 2)
+        page = PAGE.replace("Alpha", "Chapmanville")
+        names = {g["home_team"] for g in scraper.parse_schedule(page, 2024)}
+        self.assertEqual(names, {"Chapmanville Regional", "Delta"})
+
     def test_games_missing_from_the_site_are_kept(self):
         games, added, _ = scraper.merge_games([self.game()], [self.game("Gamma", "Delta")])
         self.assertEqual((len(games), added), (2, 1))

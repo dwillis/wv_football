@@ -24,6 +24,14 @@ body {
 main { max-width: 760px; margin: 0 auto; }
 h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 16px; text-wrap: balance; }
 h2 { font-size: 1.35rem; line-height: 1.3; margin: 64px 0 6px; text-wrap: balance; }
+h3 { font-size: 1.1rem; margin: 40px 0 4px; }
+.standouts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.standouts button {
+  font: inherit; font-size: .92rem; color: var(--ink); background: none; cursor: pointer;
+  border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px;
+}
+.standouts button[aria-pressed="true"] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+#packChart svg { cursor: pointer; }
 p { margin: 0 0 12px; max-width: 65ch; }
 .dek { font-size: 1.15rem; }
 .sub, .note, .legend, summary { color: var(--ink-2); font-size: .92rem; }
@@ -59,7 +67,7 @@ select, input {
   font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface);
   border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; max-width: 100%;
 }
-:is(select, input, summary, a):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+:is(select, input, summary, a, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #lookup { margin-top: 64px; border-top: 1px solid var(--grid); padding-top: 20px; }
 #lookup > summary { font-size: 1.05rem; color: var(--ink); font-weight: 600; }
 footer { margin-top: 48px; }
@@ -92,9 +100,18 @@ a { color: inherit; }
       <details><summary>Show as a table</summary><div class="scroll" id="distTable"></div></details>
     </section>
     <section>
-      <h2>How one team’s margins have changed</h2>
-      <p class="sub">Average points won or lost by, each regular season, against all opponents</p>
-      <div class="fields"><label>Team <select id="team"></select></label></div>
+      <h2>More schools are separating from the pack</h2>
+      <p id="packText"></p>
+      <p class="sub">Each line is one school’s average point differential over its last four seasons. Blue lines are chosen by where they end, so most will rise; the counts above are the fairer test. Pick a school, or click a line, to follow it.</p>
+      <div class="fields"><label>School <select id="team"></select></label></div>
+      <div class="legend lines"><span style="--key:var(--blue)" id="standoutKey"></span><span style="--key:var(--orange)" id="pickedKey"></span><span style="--key:var(--muted)">Other schools</span></div>
+      <div class="chart" id="packChart"></div>
+      <p class="note" id="packNote" hidden></p>
+      <p class="sub" id="standoutLabel"></p>
+      <div class="standouts" id="standouts"></div>
+      <details><summary>Show every school as a table</summary><div class="scroll" id="packTable"></div></details>
+      <h3 id="teamTitle"></h3>
+      <p class="sub">Average points won or lost by in each regular season</p>
       <div class="legend"><span style="--key:var(--blue)">Outscored opponents</span><span style="--key:var(--red)">Was outscored</span></div>
       <div class="chart" id="teamChart"></div>
       <details><summary>Show as a table</summary><div class="scroll" id="teamTable"></div></details>
@@ -117,6 +134,9 @@ a { color: inherit; }
 </main>
 <script>
 const BLOWOUT = 35, CLOSE = 8;
+const STANDOUT = 25;   // a four-season average differential that sets a school apart
+const WINDOW = 4;      // seasons in that average
+const MIN_GAMES = 5;   // games a school needs for a season to count towards it
 const $ = id => document.getElementById(id);
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 const pct = value => `${value.toFixed(0)}%`;
@@ -272,6 +292,62 @@ function teamChart(target, name, rows, range) {
   }
 }
 
+// lines: [{name, points: [{year, avg}]}]; every school in gray, standouts and the picked one on top
+function packChart(target, lines, years, picked, onPick) {
+  const peak = Math.max(...lines.flatMap(l => l.points.map(p => Math.abs(p.avg))));
+  const limit = Math.ceil(peak / 20) * 20;
+  const f = frame(target, `Four-season average point differential of ${lines.length} schools. The table below has the values.`,
+    { min: -limit, max: limit, step: 20, height: 440, format: v => v > 0 ? `+${v}` : `${v}`.replace('-', '−') });
+  const first = years[0], last = years.at(-1), pad = 14;
+  const x = yr => f.m.left + pad + (yr - first) / (last - first || 1) * (f.inner - 2 * pad);
+  yearTicks(f, x, years);
+  const path = (line, color, width, opacity = 1) => el(f.svg, 'path', {
+    d: line.points.map((p, i) => `${i && years.indexOf(p.year) === years.indexOf(line.points[i - 1].year) + 1 ? 'L' : 'M'}${x(p.year)},${f.y(p.avg)}`).join(''),
+    fill: 'none', stroke: color, 'stroke-width': width, 'stroke-opacity': opacity, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  for (const l of lines) if (!l.standout && l.name !== picked) path(l, 'var(--muted)', 1, .5);
+  el(f.svg, 'line', { x1: f.m.left, x2: f.width - f.m.right, y1: f.y(STANDOUT), y2: f.y(STANDOUT),
+    stroke: 'var(--ink-2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+  for (const l of lines) if (l.standout && l.name !== picked) path(l, 'var(--blue)', 2);
+  const mine = lines.find(l => l.name === picked);
+  if (mine) {
+    path(mine, 'var(--surface)', 6);
+    path(mine, 'var(--orange)', 3);
+    const p = mine.points.at(-1);
+    el(f.svg, 'circle', { cx: x(p.year), cy: f.y(p.avg), r: 5, fill: 'var(--orange)', stroke: 'var(--surface)', 'stroke-width': 2 });
+  }
+  const focus = el(f.svg, 'g', { 'pointer-events': 'none' });
+  const nearest = event => {
+    const box = f.svg.getBoundingClientRect(), px = event.clientX - box.left, py = event.clientY - box.top;
+    const year = years.reduce((a, b) => Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a);
+    let best = null;
+    for (const line of lines) for (const p of line.points) if (p.year === year) {
+      const gap = Math.abs(f.y(p.avg) - py);
+      if (!best || gap < best.gap) best = { line, p, gap };
+    }
+    return best && best.gap < 30 ? best : null;
+  };
+  const clear = () => { focus.replaceChildren(); f.tip.hidden = true; };
+  f.svg.addEventListener('pointermove', event => {
+    clear();
+    const hit = nearest(event);
+    if (!hit) return;
+    const { line, p } = hit, cx = x(p.year), cy = f.y(p.avg);
+    const trace = path(line, 'var(--ink)', 2);
+    focus.append(trace);
+    el(focus, 'circle', { cx, cy, r: 5, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 });
+    f.tip.replaceChildren();
+    el(f.tip, 'b', {}, line.name);
+    el(f.tip, 'div', {}, `${signed(p.avg)} a game`);
+    el(f.tip, 'div', { style: 'color:var(--ink-2)' }, `Four seasons through ${p.year}`);
+    f.tip.hidden = false;
+    const w = f.tip.offsetWidth, h = f.tip.offsetHeight;
+    f.tip.style.left = `${Math.max(0, cx + 14 + w <= f.width ? cx + 14 : cx - 14 - w)}px`;
+    f.tip.style.top = `${Math.max(0, cy - h - 10)}px`;
+  });
+  f.svg.addEventListener('pointerleave', clear);
+  f.svg.addEventListener('click', event => { const hit = nearest(event); if (hit) onPick(hit.line.name); });
+}
+
 /* ---------- page ---------- */
 function build(all) {
   const regular = all.filter(isRegular);
@@ -333,8 +409,42 @@ function build(all) {
   for (const name of names) el($('team'), 'option', { value: name }, name);
   $('team').value = names.includes('Martinsburg') ? 'Martinsburg' : names[0];
   const range = [seasons[0].year, seasons.at(-1).year];
+
+  // Four-season averages. A school needs all four, so every point is comparable.
+  const doneYears = done.map(s => s.year), packYears = doneYears.slice(WINDOW - 1), latest = packYears.at(-1);
+  const lines = [...teams].map(([name, years]) => ({ name, points: packYears.flatMap((year, i) => {
+    const seasons = doneYears.slice(i, i + WINDOW).map(y => years.get(y) || []);
+    return seasons.every(d => d.length >= MIN_GAMES) ? [{ year, avg: mean(seasons.map(mean)) }] : [];
+  }) })).filter(l => l.points.length);
+  const valueIn = (line, year) => line.points.find(p => p.year === year)?.avg;
+  for (const l of lines) l.standout = valueIn(l, latest) >= STANDOUT;
+  const counts = packYears.map(year => ({ year, n: lines.filter(l => valueIn(l, year) >= STANDOUT).length }));
+  const [c0, c1] = [counts[0], counts.at(-1)], top = counts.reduce((a, b) => b.n > a.n ? b : a);
+  $('packText').textContent = `In the four seasons through ${c0.year}, ${c0.n} schools outscored their opponents by an average of ${STANDOUT} points or more. ` +
+    (top.year === c1.year ? `Through ${c1.year}, ${c1.n} did, the most so far.` : `That reached ${top.n} through ${top.year} and was ${c1.n} through ${c1.year}.`);
+  $('standoutKey').textContent = `Averaging +${STANDOUT} or better through ${latest}`;
+  $('standoutLabel').textContent = `Schools averaging +${STANDOUT} or better through ${latest}`;
+  for (const l of lines.filter(l => l.standout).sort((a, b) => valueIn(b, latest) - valueIn(a, latest))) {
+    const button = el($('standouts'), 'button', { type: 'button', 'data-team': l.name }, `${l.name} ${signed(valueIn(l, latest))}`);
+    button.addEventListener('click', () => pick(l.name));
+  }
+  const show = v => v === undefined ? '–' : signed(v);
+  table($('packTable'), ['School', `Through ${c0.year}`, `Through ${latest}`, 'Change'],
+    lines.filter(l => valueIn(l, latest) !== undefined).sort((a, b) => valueIn(b, latest) - valueIn(a, latest)).map(l => {
+      const [a, b] = [valueIn(l, c0.year), valueIn(l, latest)];
+      return [l.name, show(a), show(b), a === undefined ? '–' : signed(b - a)];
+    }));
+  const pick = name => { $('team').value = name; drawTeam(); };
+
   const drawTeam = () => {
     const name = $('team').value;
+    packChart($('packChart'), lines, packYears, name, pick);
+    $('pickedKey').textContent = $('teamTitle').textContent = name;
+    for (const b of $('standouts').children) b.setAttribute('aria-pressed', b.dataset.team === name);
+    const line = lines.find(l => l.name === name);
+    $('packNote').hidden = !!line && line.points.at(-1).year === latest;
+    $('packNote').textContent = line ? `${name}’s line ends in ${line.points.at(-1).year}, the last time it had four full seasons in a row.`
+      : `${name} has no line because it never had four full seasons in a row.`;
     const rows = [...teams.get(name)].sort((a, b) => a[0] - b[0]).map(([year, d]) => {
       const won = d.filter(v => v > 0).length, lost = d.filter(v => v < 0).length, tied = d.length - won - lost;
       return { year, avg: mean(d), record: `${won}–${lost}${tied ? `–${tied}` : ''}` };
@@ -362,7 +472,8 @@ function build(all) {
   addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
 
   $('method').textContent = 'The first three charts count regular-season games between two West Virginia teams. ' +
-    'Playoff games are left out because the 2009–2016 data does not have them. There is no data for 2017, and the 2020 season was shortened by the pandemic.' +
+    'Playoff games are left out because the 2009–2016 data does not have them. There is no data for 2017, and the 2020 season was shortened by the pandemic. ' +
+    `Four-season averages weigh each season equally, skip over 2017, count out-of-state opponents and need at least ${MIN_GAMES} games in every season.` +
     (done.length < seasons.length ? ` Hollow points mark ${seasons.at(-1).year}, which is still in progress.` : '');
 
   setUpLookup(all);
