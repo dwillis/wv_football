@@ -41,5 +41,4 @@ The scraper follows the site's `robots.txt`: it waits the requested time between
 The data starts in 2009.
 
 - 2017 is missing; it was not available on the site.
-- 2024 is missing: the site refused the request for it. Run `python scraper.py --years 2024` to try again.
 - 2009-2016 stop in early November, so they have no playoff games. `robots.txt` now puts most of those seasons off limits, so the scraper cannot fill the gap.
