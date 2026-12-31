@@ -1,6 +1,6 @@
 ## West Virginia High School Football Scores
 
-A scraper for high school football games published by https://wvtailgatecentral.com/, the resulting data, and a page (`index.html`) for browsing it.
+A scraper for high school football games published by https://wvtailgatecentral.com/, the resulting data, and a page (`index.html`) showing how margins of victory have changed.
 
 ### Usage
 

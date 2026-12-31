@@ -1,416 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WV Football Game Viewer</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            padding: 30px;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 30px;
-            text-align: center;
-            font-size: 2.5em;
-        }
-
-        .filters {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-        }
-
-        .filter-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .filter-group label {
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #555;
-        }
-
-        .filter-group select,
-        .filter-group input {
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-
-        .filter-group select:focus,
-        .filter-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .differential-filter {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .stats {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 20px;
-            padding: 15px;
-            background: #e3f2fd;
-            border-radius: 10px;
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-label {
-            font-size: 0.9em;
-            color: #666;
-            margin-bottom: 5px;
-        }
-
-        .stat-value {
-            font-size: 1.8em;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .table-container {
-            overflow-x: auto;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        thead {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        th {
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 0.9em;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #eee;
-        }
-
-        tbody tr:hover {
-            background: #f8f9fa;
-            transition: background 0.2s;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .team-home {
-            font-weight: 600;
-            color: #2c3e50;
-        }
-
-        .team-visiting {
-            color: #555;
-        }
-
-        .score {
-            font-weight: bold;
-            font-size: 1.1em;
-        }
-
-        .differential {
-            background: #667eea;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 15px;
-            display: inline-block;
-            font-weight: 600;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 40px;
-            font-size: 1.2em;
-            color: #667eea;
-        }
-
-        .no-results {
-            text-align: center;
-            padding: 40px;
-            color: #999;
-            font-size: 1.1em;
-        }
-
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 1.8em;
-            }
-
-            .filters {
-                grid-template-columns: 1fr;
-            }
-
-            .stats {
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            table {
-                font-size: 0.9em;
-            }
-
-            th, td {
-                padding: 10px 8px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margins of victory in West Virginia high school football</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --blue: #257de0; --orange: #f47230; --red: #ec4647; --muted: #b4b4b4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --blue: #338ced; --orange: #e76624; --red: #eb6263; --muted: #707070;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 56px 20px 80px; background: var(--surface); color: var(--ink);
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 16px; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 64px 0 6px; text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 65ch; }
+.dek { font-size: 1.15rem; }
+.sub, .note, .legend, summary { color: var(--ink-2); font-size: .92rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0 0; }
+.legend span::before {
+  content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 7px;
+  border-radius: 2px; background: var(--key);
+}
+.legend.lines span::before { height: 2px; vertical-align: middle; }
+.chart { position: relative; margin: 12px 0 8px; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font-size: 13px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart text.label { fill: var(--ink); font-weight: 600; }
+.chart .hit { fill: transparent; outline: none; }
+.chart .hit:focus-visible { stroke: var(--ink); stroke-width: 1.5; }
+.tip {
+  position: absolute; top: 0; pointer-events: none; padding: 8px 11px; min-width: 130px;
+  background: var(--surface); border: 1px solid var(--axis); border-radius: 6px;
+  font-size: .85rem; line-height: 1.45; white-space: nowrap;
+}
+.tip[hidden] { display: none; }
+.tip b { font-size: 1rem; }
+details { margin-top: 6px; }
+summary { cursor: pointer; padding: 4px 0; width: fit-content; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .9rem; margin: 8px 0; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 500; }
+.num { text-align: right; }
+.fields { display: flex; flex-wrap: wrap; gap: 12px 16px; margin: 12px 0; }
+label { display: grid; gap: 4px; font-size: .88rem; color: var(--ink-2); }
+select, input {
+  font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; max-width: 100%;
+}
+:is(select, input, summary, a):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+#lookup { margin-top: 64px; border-top: 1px solid var(--grid); padding-top: 20px; }
+#lookup > summary { font-size: 1.05rem; color: var(--ink); font-weight: 600; }
+footer { margin-top: 48px; }
+a { color: inherit; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>West Virginia Football Game Viewer</h1>
+<main>
+  <h1>West Virginia high school football’s widening margins</h1>
+  <p class="dek" id="dek">Loading game data…</p>
+  <div id="story" hidden>
+    <section>
+      <h2>The typical game is less competitive than it was in 2009</h2>
+      <p class="sub">Average margin of victory, in points</p>
+      <div class="chart" id="avgChart"></div>
+      <details><summary>Show as a table</summary><div class="scroll" id="avgTable"></div></details>
+    </section>
+    <section>
+      <h2>Blowouts now far outnumber close games</h2>
+      <p class="sub">Share of games by final margin</p>
+      <div class="legend lines"><span style="--key:var(--blue)">Decided by 35 or more</span><span style="--key:var(--orange)">Decided by 8 or fewer</span></div>
+      <div class="chart" id="shareChart"></div>
+      <details><summary>Show as a table</summary><div class="scroll" id="shareTable"></div></details>
+    </section>
+    <section>
+      <h2 id="distTitle"></h2>
+      <p class="sub">Share of games in each range of final margins, in points</p>
+      <div class="legend"><span style="--key:var(--muted)" id="earlyKey"></span><span style="--key:var(--blue)" id="lateKey"></span></div>
+      <div class="chart" id="distChart"></div>
+      <details><summary>Show as a table</summary><div class="scroll" id="distTable"></div></details>
+    </section>
+    <section>
+      <h2>How one team’s margins have changed</h2>
+      <p class="sub">Average points won or lost by, each regular season, against all opponents</p>
+      <div class="fields"><label>Team <select id="team"></select></label></div>
+      <div class="legend"><span style="--key:var(--blue)">Outscored opponents</span><span style="--key:var(--red)">Was outscored</span></div>
+      <div class="chart" id="teamChart"></div>
+      <details><summary>Show as a table</summary><div class="scroll" id="teamTable"></div></details>
+    </section>
+    <details id="lookup">
+      <summary>Look up individual games</summary>
+      <div class="fields">
+        <label>Season <select id="gameYear"><option value="">All</option></select></label>
+        <label>Team <input id="gameTeam" type="search" placeholder="Any team"></label>
+        <label>Minimum margin <input id="gameMin" type="number" min="0" placeholder="0" style="width:9em"></label>
+      </div>
+      <p class="note" id="gameCount" aria-live="polite"></p>
+      <div class="scroll" id="gameTable"></div>
+    </details>
+    <footer class="note">
+      <p id="method"></p>
+      <p>Scores come from <a href="https://wvtailgatecentral.com/">wvtailgatecentral.com</a>. <a href="scores.csv">Download the data</a>.</p>
+    </footer>
+  </div>
+</main>
+<script>
+const BLOWOUT = 35, CLOSE = 8;
+const $ = id => document.getElementById(id);
+const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+const pct = value => `${value.toFixed(0)}%`;
 
-        <div class="filters">
-            <div class="filter-group">
-                <label for="yearFilter">Year:</label>
-                <select id="yearFilter">
-                    <option value="">All Years</option>
-                </select>
-            </div>
+// Split CSV text into objects, honouring quoted values
+function parseCSV(text) {
+  const [headers, ...rows] = text.trim().split(/\r?\n/).map(line =>
+    [...(`,${line}`).matchAll(/,(?:"((?:[^"]|"")*)"|([^,]*))/g)]
+      .map(m => (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim()));
+  return rows.map(r => {
+    const g = Object.fromEntries(headers.map((h, i) => [h, r[i] ?? '']));
+    for (const key of ['year', 'home_team_score', 'visiting_team_score', 'differential']) g[key] = +g[key];
+    return g;
+  });
+}
 
-            <div class="filter-group">
-                <label for="teamFilter">Team:</label>
-                <input type="text" id="teamFilter" placeholder="Enter team name...">
-            </div>
+// The state playoffs start on or after Nov. 10, except in 2018. Leaving them out
+// keeps seasons comparable, because the 2009-2016 data has no playoff games.
+const PLAYOFF_START = { 2018: '2018-11-09' };
+const isRegular = g => g.date < (PLAYOFF_START[g.year] || `${g.year}-11-10`);
 
-            <div class="filter-group">
-                <label>Differential Filter:</label>
-                <div class="differential-filter">
-                    <select id="diffOperator">
-                        <option value="">None</option>
-                        <option value="=">=</option>
-                        <option value=">">></option>
-                        <option value=">=">>=</option>
-                        <option value="<"><</option>
-                        <option value="<="><=</option>
-                    </select>
-                    <input type="number" id="diffValue" placeholder="Value" min="0">
-                </div>
-            </div>
-        </div>
+/* ---------- small DOM and SVG helpers; text always goes in as text ---------- */
+function el(parent, name, attrs = {}, text) {
+  const svg = name === 'svg' || parent.namespaceURI.endsWith('svg');
+  const node = svg ? document.createElementNS('http://www.w3.org/2000/svg', name) : document.createElement(name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return parent.appendChild(node);
+}
 
-        <div class="stats" id="stats">
-            <div class="stat-item">
-                <div class="stat-label">Total Games</div>
-                <div class="stat-value" id="totalGames">0</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Average Differential</div>
-                <div class="stat-value" id="avgDiff">0</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Largest Differential</div>
-                <div class="stat-value" id="maxDiff">0</div>
-            </div>
-        </div>
+function table(target, headers, rows, numericFrom = 1) {
+  target.replaceChildren();
+  const t = el(target, 'table'), head = el(el(t, 'thead'), 'tr'), body = el(t, 'tbody');
+  const cls = i => i >= numericFrom ? { class: 'num' } : {};
+  headers.forEach((h, i) => el(head, 'th', { scope: 'col', ...cls(i) }, h));
+  for (const row of rows) {
+    const tr = el(body, 'tr');
+    row.forEach((v, i) => el(tr, 'td', cls(i), v));
+  }
+}
 
-        <div class="table-container">
-            <table id="gamesTable">
-                <thead>
-                    <tr>
-                        <th>Year</th>
-                        <th>Date</th>
-                        <th>Home Team</th>
-                        <th>Score</th>
-                        <th>Visiting Team</th>
-                        <th>Score</th>
-                        <th>Differential</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody">
-                    <tr>
-                        <td colspan="7" class="loading">Loading data...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+function frame(target, description, { min, max, step, format, height = 300 }) {
+  target.replaceChildren();
+  const width = target.clientWidth, m = { top: 26, right: 14, bottom: 30, left: 38 };
+  const svg = el(target, 'svg', { viewBox: `0 0 ${width} ${height}`, height, role: 'group', 'aria-label': description });
+  const y = v => m.top + (max - v) / (max - min) * (height - m.top - m.bottom);
+  for (let v = min; v <= max; v += step) {
+    el(svg, 'line', { x1: m.left, x2: width - m.right, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)' });
+    el(svg, 'text', { x: m.left - 8, y: y(v) + 4, 'text-anchor': 'end' }, format(v));
+  }
+  const tip = el(target, 'div', { class: 'tip' });
+  tip.hidden = true;
+  return { svg, y, width, height, m, tip, inner: width - m.left - m.right };
+}
 
-    <script>
-        let allGames = [];
-        let filteredGames = [];
+// One hit area per x position, shared by mouse, touch and keyboard
+function hover(f, x, w, title, rows, on = () => {}, off = () => {}) {
+  const hit = el(f.svg, 'rect', { class: 'hit', x: x - w / 2, y: f.m.top, width: w,
+    height: f.height - f.m.top - f.m.bottom, tabindex: 0, role: 'img',
+    'aria-label': `${title}: ${rows.map(([v, l]) => `${v} ${l}`).join(', ')}` });
+  const show = () => {
+    f.tip.replaceChildren();
+    el(f.tip, 'div', { style: 'color:var(--ink-2)' }, title);
+    for (const [value, label] of rows) {
+      const row = el(f.tip, 'div');
+      el(row, 'b', {}, value);
+      row.append(` ${label}`);
+    }
+    f.tip.hidden = false;
+    const tw = f.tip.offsetWidth, right = x + 14 + tw <= f.width;
+    f.tip.style.left = `${Math.max(0, right ? x + 14 : x - 14 - tw)}px`;
+    on();
+  };
+  const hide = () => { f.tip.hidden = true; off(); };
+  hit.addEventListener('pointerenter', show);
+  hit.addEventListener('focus', show);
+  hit.addEventListener('pointerleave', hide);
+  hit.addEventListener('blur', hide);
+}
 
-        // Load CSV data
-        async function loadData() {
-            try {
-                const response = await fetch('scores.csv');
-                const csvText = await response.text();
-                parseCSV(csvText);
-                populateYearFilter();
-                filterGames();
-            } catch (error) {
-                console.error('Error loading data:', error);
-                document.getElementById('tableBody').innerHTML =
-                    '<tr><td colspan="7" class="no-results">Error loading data</td></tr>';
-            }
-        }
+function yearTicks(f, x, years) {
+  const every = Math.max(1, Math.ceil(40 / (x(years[0] + 1) - x(years[0]))));
+  const last = years.at(-1);
+  for (let yr = last; yr >= years[0]; yr -= every)
+    el(f.svg, 'text', { x: x(yr), y: f.height - 8, 'text-anchor': 'middle' }, yr);
+}
 
-        function parseCSV(csvText) {
-            const [headers, ...rows] = csvRows(csvText);
-            allGames = rows.map(values => {
-                const game = Object.fromEntries(headers.map((h, i) => [h, values[i] ?? '']));
-                game.differential = parseInt(game.differential);
-                return game;
-            });
-        }
+/* ---------- charts ---------- */
+// seasons: [{year, partial, ...}], series: [{value, color}], labels: [{year, value, text, below}]
+function lineChart(target, description, seasons, series, axis, labels, tipRows) {
+  const f = frame(target, description, axis), years = seasons.map(s => s.year);
+  const [first, last] = [years[0], years.at(-1)], pad = 16;
+  const x = yr => f.m.left + pad + (yr - first) / (last - first || 1) * (f.inner - 2 * pad);
+  yearTicks(f, x, years);
+  const cross = el(f.svg, 'line', { y1: f.m.top, y2: f.height - f.m.bottom, stroke: 'var(--axis)', visibility: 'hidden' });
+  for (let yr = first; yr < last; yr++) if (!years.includes(yr)) {
+    const t = el(f.svg, 'text', { x: x(yr), y: f.height - f.m.bottom - 8, 'text-anchor': 'middle' });
+    el(t, 'tspan', { x: x(yr), dy: '-1.2em' }, 'No data');
+    el(t, 'tspan', { x: x(yr), dy: '1.2em' }, yr);
+  }
+  for (const { value, color } of series) {
+    // Break the line wherever a season is missing
+    const d = seasons.map((s, i) => `${i && seasons[i - 1].year === s.year - 1 ? 'L' : 'M'}${x(s.year)},${f.y(value(s))}`).join('');
+    el(f.svg, 'path', { d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+    for (const s of seasons)
+      el(f.svg, 'circle', { cx: x(s.year), cy: f.y(value(s)), r: 4, stroke: s.partial ? color : 'var(--surface)',
+        fill: s.partial ? 'var(--surface)' : color, 'stroke-width': 2 });
+  }
+  for (const l of labels)
+    el(f.svg, 'text', { class: 'label', x: x(l.year), y: f.y(l.value) + (l.below ? 22 : -12), 'text-anchor': 'middle' }, l.text);
+  const step = x(first + 1) - x(first);
+  for (const s of seasons)
+    hover(f, x(s.year), step, `${s.year}${s.partial ? ' so far' : ''}`, tipRows(s),
+      () => { cross.setAttribute('x1', x(s.year)); cross.setAttribute('x2', x(s.year)); cross.setAttribute('visibility', 'visible'); },
+      () => cross.setAttribute('visibility', 'hidden'));
+}
 
-        // Split CSV text into rows, honouring quoted values
-        function csvRows(text) {
-            return text.trim().split(/\r?\n/).map(line =>
-                [...(`,${line}`).matchAll(/,(?:"((?:[^"]|"")*)"|([^,]*))/g)]
-                    .map(m => (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim()));
-        }
+// A column with a rounded data end and a square end on the baseline
+function column(f, cx, w, value, color) {
+  const y0 = f.y(0), y1 = f.y(value), up = y1 <= y0, r = Math.min(4, w / 2, Math.abs(y1 - y0)), s = up ? 1 : -1;
+  const l = cx - w / 2, rt = cx + w / 2;
+  return el(f.svg, 'path', { fill: color, d:
+    `M${l},${y0}V${y1 + s * r}Q${l},${y1} ${l + r},${y1}H${rt - r}Q${rt},${y1} ${rt},${y1 + s * r}V${y0}Z` });
+}
 
-        function populateYearFilter() {
-            const years = [...new Set(allGames.map(g => g.year))].sort((a, b) => b - a);
-            const yearFilter = document.getElementById('yearFilter');
+function distChart(target, bins, early, late) {
+  const top = Math.ceil(Math.max(...bins.flatMap(b => [b.early, b.late])) / 5) * 5;
+  const f = frame(target, 'Share of games by margin of victory, earliest and latest seasons', { min: 0, max: top, step: 5, format: pct });
+  const band = f.inner / bins.length, w = Math.min(24, band * .36);
+  bins.forEach((b, i) => {
+    const cx = f.m.left + band * (i + .5);
+    column(f, cx - w / 2 - 1, w, b.early, 'var(--muted)');
+    column(f, cx + w / 2 + 1, w, b.late, 'var(--blue)');
+    if (band >= 48 || (bins.length - 1 - i) % 2 === 0) // every other label on narrow screens
+      el(f.svg, 'text', { x: cx, y: f.height - 8, 'text-anchor': 'middle' }, b.name);
+    hover(f, cx, band, `Won by ${b.name}`, [[`${b.early.toFixed(1)}%`, early], [`${b.late.toFixed(1)}%`, late]]);
+  });
+}
 
-            years.forEach(year => {
-                const option = document.createElement('option');
-                option.value = year;
-                option.textContent = year;
-                yearFilter.appendChild(option);
-            });
-        }
+const signed = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
 
-        function filterGames() {
-            const yearFilter = document.getElementById('yearFilter').value;
-            const teamFilter = document.getElementById('teamFilter').value.toLowerCase();
-            const diffOperator = document.getElementById('diffOperator').value;
-            const diffValue = parseInt(document.getElementById('diffValue').value);
+function teamChart(target, name, rows, range) {
+  const values = rows.map(r => r.avg), spread = Math.max(20, ...values) - Math.min(0, ...values);
+  const step = spread > 50 ? 20 : 10;
+  const max = Math.ceil(Math.max(0, ...values) / step) * step, min = Math.floor(Math.min(0, ...values) / step) * step;
+  const f = frame(target, `${name}: average point differential by season`,
+    { min, max, step, format: v => v > 0 ? `+${v}` : `${v}`.replace('-', '−') });
+  const [first, last] = range, band = f.inner / (last - first + 1), x = yr => f.m.left + band * (yr - first + .5);
+  yearTicks(f, x, range);
+  for (const r of rows) {
+    column(f, x(r.year), Math.min(24, band * .6), r.avg, r.avg < 0 ? 'var(--red)' : 'var(--blue)');
+    hover(f, x(r.year), band, `${name}, ${r.year}`, [[signed(r.avg), 'points a game'], [r.record, 'record']]);
+  }
+}
 
-            filteredGames = allGames.filter(game => {
-                // Year filter
-                if (yearFilter && game.year !== yearFilter) {
-                    return false;
-                }
+/* ---------- page ---------- */
+function build(all) {
+  const regular = all.filter(isRegular);
+  const wv = regular.filter(g => g.home_team_state === 'WV' && g.visiting_team_state === 'WV');
+  const byYear = Map.groupBy ? Map.groupBy(wv, g => g.year)
+    : wv.reduce((m, g) => m.set(g.year, [...(m.get(g.year) || []), g]), new Map());
+  const seasons = [...byYear].sort((a, b) => a[0] - b[0]).map(([year, games]) => {
+    const margins = games.map(g => g.differential).sort((a, b) => a - b), n = margins.length;
+    const share = test => 100 * margins.filter(test).length / n;
+    return { year, n, margins, avg: mean(margins),
+      median: (margins[Math.floor((n - 1) / 2)] + margins[Math.ceil((n - 1) / 2)]) / 2,
+      blowouts: share(m => m >= BLOWOUT), close: share(m => m <= CLOSE),
+      partial: games.every(g => g.date < `${year}-11-01`) };
+  });
+  const done = seasons.filter(s => !s.partial), first = done[0], last = done.at(-1);
+  const peakOf = key => done.reduce((a, b) => b[key] > a[key] ? b : a);
+  const peak = peakOf('avg');
 
-                // Team filter (check both home and visiting team)
-                if (teamFilter &&
-                    !game.home_team.toLowerCase().includes(teamFilter) &&
-                    !game.visiting_team.toLowerCase().includes(teamFilter)) {
-                    return false;
-                }
+  $('dek').textContent = `In ${first.year}, the average regular-season game was decided by ${first.avg.toFixed(1)} points. ` +
+    (peak === last ? `In ${last.year} it was ${last.avg.toFixed(1)}, the widest since then.`
+      : `The gap peaked at ${peak.avg.toFixed(1)} in ${peak.year}. It was ${last.avg.toFixed(1)} in ${last.year}.`);
+  $('story').hidden = false;
 
-                // Differential filter
-                if (diffOperator && !isNaN(diffValue)) {
-                    const diff = game.differential;
-                    switch (diffOperator) {
-                        case '=':
-                            if (diff !== diffValue) return false;
-                            break;
-                        case '>':
-                            if (diff <= diffValue) return false;
-                            break;
-                        case '>=':
-                            if (diff < diffValue) return false;
-                            break;
-                        case '<':
-                            if (diff >= diffValue) return false;
-                            break;
-                        case '<=':
-                            if (diff > diffValue) return false;
-                            break;
-                    }
-                }
+  const marks = key => [...new Set([first, peakOf(key), last])];
+  const half = Math.min(4, Math.floor(done.length / 2));
+  const early = done.slice(0, half), late = done.slice(-half);
+  const span = list => `${list[0].year}–${list.at(-1).year}`;
+  const pool = list => list.flatMap(s => s.margins);
+  const [em, lm] = [pool(early), pool(late)];
+  const bins = Array.from({ length: 8 }, (_, i) => {
+    const lo = i * 7, hi = i === 7 ? Infinity : lo + 6;
+    const share = list => 100 * list.filter(m => m >= lo && m <= hi).length / list.length;
+    return { name: i === 7 ? '49+' : `${lo}–${hi}`, early: share(em), late: share(lm) };
+  });
+  const [e49, l49] = [bins[7].early, bins[7].late];
+  $('distTitle').textContent = `Games decided by 49 or more went from ${pct(e49)} to ${pct(l49)} of the schedule`;
+  $('earlyKey').textContent = span(early);
+  $('lateKey').textContent = span(late);
 
-                return true;
-            });
+  table($('avgTable'), ['Season', 'Games', 'Average margin', 'Median margin'],
+    seasons.map(s => [s.year + (s.partial ? ' (so far)' : ''), s.n, s.avg.toFixed(1), s.median]));
+  table($('shareTable'), ['Season', 'Games', `Decided by ${BLOWOUT}+`, `Decided by ${CLOSE} or fewer`],
+    seasons.map(s => [s.year + (s.partial ? ' (so far)' : ''), s.n, `${s.blowouts.toFixed(1)}%`, `${s.close.toFixed(1)}%`]));
+  table($('distTable'), ['Margin', span(early), span(late)],
+    bins.map(b => [b.name, `${b.early.toFixed(1)}%`, `${b.late.toFixed(1)}%`]));
 
-            updateStats();
-            renderTable();
-        }
+  // Every West Virginia team with at least three seasons, from its own point of view
+  const teams = new Map();
+  for (const g of regular) {
+    const sides = [['home', 'visiting'], ['visiting', 'home']];
+    for (const [us, them] of sides) {
+      if (g[`${us}_team_state`] !== 'WV') continue;
+      const name = g[`${us}_team`], years = teams.get(name) || teams.set(name, new Map()).get(name);
+      if (!years.has(g.year)) years.set(g.year, []);
+      years.get(g.year).push(g[`${us}_team_score`] - g[`${them}_team_score`]);
+    }
+  }
+  const names = [...teams].filter(([, years]) => years.size >= 3).map(([name]) => name).sort((a, b) => a.localeCompare(b));
+  for (const name of names) el($('team'), 'option', { value: name }, name);
+  $('team').value = names.includes('Martinsburg') ? 'Martinsburg' : names[0];
+  const range = [seasons[0].year, seasons.at(-1).year];
+  const drawTeam = () => {
+    const name = $('team').value;
+    const rows = [...teams.get(name)].sort((a, b) => a[0] - b[0]).map(([year, d]) => {
+      const won = d.filter(v => v > 0).length, lost = d.filter(v => v < 0).length, tied = d.length - won - lost;
+      return { year, avg: mean(d), record: `${won}–${lost}${tied ? `–${tied}` : ''}` };
+    });
+    teamChart($('teamChart'), name, rows, range);
+    table($('teamTable'), ['Season', 'Record', 'Average differential'], rows.map(r => [r.year, r.record, signed(r.avg)]));
+  };
 
-        function updateStats() {
-            const totalGames = filteredGames.length;
-            const avgDiff = totalGames > 0
-                ? (filteredGames.reduce((sum, g) => sum + g.differential, 0) / totalGames).toFixed(1)
-                : 0;
-            const maxDiff = totalGames > 0
-                ? Math.max(...filteredGames.map(g => g.differential))
-                : 0;
+  const draw = () => {
+    lineChart($('avgChart'), 'Average margin of victory by season', seasons, [{ value: s => s.avg, color: 'var(--blue)' }],
+      { min: 0, max: 40, step: 10, format: v => v }, marks('avg').map(s => ({ year: s.year, value: s.avg, text: s.avg.toFixed(1) })),
+      s => [[s.avg.toFixed(1), 'average margin'], [s.median, 'median margin'], [s.n, 'games']]);
+    lineChart($('shareChart'), 'Share of games that were blowouts or close, by season', seasons,
+      [{ value: s => s.blowouts, color: 'var(--blue)' }, { value: s => s.close, color: 'var(--orange)' }],
+      { min: 0, max: 50, step: 10, format: pct },
+      [...marks('blowouts').map(s => ({ year: s.year, value: s.blowouts, text: pct(s.blowouts) })),
+       ...[first, last].map(s => ({ year: s.year, value: s.close, text: pct(s.close), below: true }))],
+      s => [[`${s.blowouts.toFixed(1)}%`, `by ${BLOWOUT} or more`], [`${s.close.toFixed(1)}%`, `by ${CLOSE} or fewer`]]);
+    distChart($('distChart'), bins, span(early), span(late));
+    drawTeam();
+  };
+  draw();
+  $('team').addEventListener('change', drawTeam);
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
 
-            document.getElementById('totalGames').textContent = totalGames;
-            document.getElementById('avgDiff').textContent = avgDiff;
-            document.getElementById('maxDiff').textContent = maxDiff;
-        }
+  $('method').textContent = 'The first three charts count regular-season games between two West Virginia teams. ' +
+    'Playoff games are left out because the 2009–2016 data does not have them. There is no data for 2017, and the 2020 season was shortened by the pandemic.' +
+    (done.length < seasons.length ? ` Hollow points mark ${seasons.at(-1).year}, which is still in progress.` : '');
 
-        function renderTable() {
-            const tbody = document.getElementById('tableBody');
+  setUpLookup(all);
+}
 
-            if (filteredGames.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="no-results">No games found matching the filters</td></tr>';
-                return;
-            }
+function setUpLookup(all) {
+  const LIMIT = 100, newest = [...all].sort((a, b) => b.date.localeCompare(a.date));
+  for (const year of [...new Set(newest.map(g => g.year))]) el($('gameYear'), 'option', { value: year }, year);
+  const update = () => {
+    const year = +$('gameYear').value, team = $('gameTeam').value.trim().toLowerCase(), min = +$('gameMin').value;
+    const found = newest.filter(g => (!year || g.year === year) && g.differential >= min &&
+      (!team || g.home_team.toLowerCase().includes(team) || g.visiting_team.toLowerCase().includes(team)));
+    $('gameCount').textContent = !found.length ? 'No games match.' : found.length > LIMIT
+      ? `Showing the latest ${LIMIT} of ${found.length.toLocaleString()} matching games, playoffs and out-of-state teams included.`
+      : `${found.length} matching game${found.length === 1 ? '' : 's'}, playoffs and out-of-state teams included.`;
+    table($('gameTable'), ['Date', 'Home', 'Visitor', 'Score', 'Margin'], found.slice(0, LIMIT).map(g =>
+      [g.date, g.home_team, g.visiting_team, `${g.home_team_score}–${g.visiting_team_score}`, g.differential]), 3);
+  };
+  for (const id of ['gameYear', 'gameTeam', 'gameMin']) $(id).addEventListener('input', update);
+  update();
+}
 
-            tbody.innerHTML = filteredGames.map(game => `
-                <tr>
-                    <td>${game.year}</td>
-                    <td>${game.date}</td>
-                    <td class="team-home">${game.home_team}</td>
-                    <td class="score">${game.home_team_score}</td>
-                    <td class="team-visiting">${game.visiting_team}</td>
-                    <td class="score">${game.visiting_team_score}</td>
-                    <td><span class="differential">${game.differential}</span></td>
-                </tr>
-            `).join('');
-        }
-
-        // Event listeners
-        document.getElementById('yearFilter').addEventListener('change', filterGames);
-        document.getElementById('teamFilter').addEventListener('input', filterGames);
-        document.getElementById('diffOperator').addEventListener('change', filterGames);
-        document.getElementById('diffValue').addEventListener('input', filterGames);
-
-        // Load data on page load
-        loadData();
-    </script>
+fetch('scores.csv')
+  .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+  .then(text => build(parseCSV(text)))
+  .catch(error => { console.error(error); $('dek').textContent = 'The game data could not be loaded. Try reloading the page.'; });
+</script>
 </body>
 </html>
