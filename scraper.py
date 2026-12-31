@@ -22,6 +22,7 @@ import tempfile
 import time
 from collections import Counter
 from datetime import date, datetime
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import requests
@@ -39,6 +40,7 @@ DEFAULT_DELAY = 60  # seconds between pages if robots.txt does not say
 SCHEDULE_PATH = (
     "/hs/fb{year}/week_schedule.php?startdate={year}-07-01&enddate={next_year}-01-31"
 )
+INDEX_PATH = "/hs/fb{year}/showstandings.php"
 
 # The first nine columns are the original layout; new ones are only appended.
 SCORE_FIELDS = [
@@ -244,15 +246,87 @@ class Site:
     def allows(self, year):
         return self.robots.can_fetch(USER_AGENT, self.base_url + season_path(year))
 
+    def fetch_page(self, path):
+        response = self.get(path)
+        if not response.ok:
+            raise ScrapeError(f"HTTP {response.status_code} for {path}")
+        return response.text
+
     def fetch_season(self, year):
         response = self.get(season_path(year))
-        if not response.ok:
+        if response.ok:
+            return parse_schedule(response.text, year)
+        if response.status_code not in (404, 410):
             raise ScrapeError(f"HTTP {response.status_code}")
-        return parse_schedule(response.text, year)
+        log.info("%s: no schedule at the usual address; checking the season's index", year)
+        return self.fetch_from_index(year)
+
+    def fetch_from_index(self, year):
+        """Collect a season from the links on its index page."""
+        index = INDEX_PATH.format(year=year)
+        links = [path for path in schedule_links(self.fetch_page(index), index)
+                 if self.robots.can_fetch(USER_AGENT, self.base_url + path)]
+        if not links:
+            raise ScrapeError(f"no week or playoff links on {index}")
+        log.info("%s: found %d schedule links, such as %s", year, len(links), links[0])
+
+        # If the links take dates, one request can cover the whole season.
+        whole = whole_season_path(links[0], year)
+        if whole and whole != season_path(year):
+            try:
+                games = parse_schedule(self.fetch_page(whole), year)
+                if games:
+                    return games
+            except RefusedError:
+                raise
+            except ScrapeError as error:
+                log.info("%s: %s; reading each week instead", year, error)
+
+        log.info("%s: reading %d pages, about %d minutes", year, len(links),
+                 round(len(links) * self.delay / 60))
+        games, errors = {}, []
+        for path in links:
+            try:
+                for game in parse_schedule(self.fetch_page(path), year):
+                    games[game_key(game)] = game
+            except RefusedError:
+                raise
+            except ScrapeError as error:
+                log.warning("%s: skipped %s: %s", year, path, error)
+                errors.append(path)
+        if not games:
+            raise ScrapeError("no games on any linked page")
+        if errors:
+            log.warning("%s: %d of %d pages could not be read; run again to retry",
+                        year, len(errors), len(links))
+        return list(games.values())
 
 
 def season_path(year):
     return SCHEDULE_PATH.format(year=year, next_year=year + 1)
+
+
+def schedule_links(html, index_path):
+    """Paths of the "Week 1", "Playoffs First Round"... links in the same folder."""
+    folder = index_path.rsplit("/", 1)[0] + "/"
+    paths = []
+    for link in BeautifulSoup(html, "html.parser").find_all("a", href=True):
+        if re.match(r"(week\s*\d|playoff)", clean(link.get_text(" ")), re.IGNORECASE):
+            url = urlsplit(urljoin(index_path, link["href"].strip()))
+            path = url.path + (f"?{url.query}" if url.query else "")
+            if path.startswith(folder) and path not in paths:
+                paths.append(path)
+    return paths
+
+
+def whole_season_path(path, year):
+    """The same page with its dates widened to the season, or None if it has none."""
+    url = urlsplit(path)
+    query = dict(parse_qsl(url.query))
+    if not {"startdate", "enddate"} <= query.keys():
+        return None
+    query.update(startdate=f"{year}-07-01", enddate=f"{year + 1}-01-31")
+    return f"{url.path}?{urlencode(query)}"
 
 
 def game_key(game):

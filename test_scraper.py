@@ -113,6 +113,43 @@ class MainTests(unittest.TestCase):
         self.assertEqual(urls, ["/robots.tx", "/hs/fb2020", "/hs/fb2021"])
         self.assertEqual(self.waits, [60, 60])
 
+    def fetch_with(self, pages):
+        """Fetch 2026 from {path: html}; anything else is a 404."""
+        requested = []
+
+        def get(site, path):
+            requested.append(path)
+            response = requests.Response()
+            response.status_code = 200 if path in pages else 404
+            response._content = pages.get(path, "").encode()
+            return response
+
+        pages["/robots.txt"] = ROBOTS
+        with mock.patch.object(scraper.Site, "get", get):
+            return scraper.Site().fetch_season(2026), requested[3:]
+
+    def test_season_index_links_with_dates_need_one_request(self):
+        whole = "/hs/fb2026/schedule.php?startdate=2026-07-01&enddate=2027-01-31"
+        games, requested = self.fetch_with({
+            "/hs/fb2026/showstandings.php":
+                '<a href="./a.php">AA Standings</a>'
+                '<a href=./schedule.php?startdate=2026-08-20&enddate=2026-08-26>Week 0</a>',
+            whole: PAGE.replace("2024-", "2026-")})
+        self.assertEqual((len(games), requested), (4, [whole]))
+
+    def test_season_index_links_without_dates_are_each_read(self):
+        folder = "/hs/fb2026/"
+        games, requested = self.fetch_with({
+            folder + "showstandings.php":
+                '<a href="http://www.wvtailgatecentral.com/hs/fb2026/w.php?week=1">Week 1</a>'
+                '<a href="w.php?week=2">Week 2</a><a href="p.php?r=1">Playoffs First Round</a>'
+                '<a href="/hs/fb2025/w.php?week=1">Week 1</a>',
+            folder + "w.php?week=1": PAGE.replace("2024-", "2026-"),
+            folder + "p.php?r=1": PAGE.replace("2024-", "2026-").replace("Alpha", "Omega")})
+        self.assertEqual(requested, [folder + p for p in
+                                     ("w.php?week=1", "w.php?week=2", "p.php?r=1")])
+        self.assertEqual(len(games), 7)
+
     def test_years(self):
         self.assertEqual(scraper.parse_years("2009-2011,2023"), [2009, 2010, 2011, 2023])
         self.assertEqual(scraper.current_season(date(2026, 1, 5)), 2025)
